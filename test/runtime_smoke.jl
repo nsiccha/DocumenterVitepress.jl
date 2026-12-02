@@ -40,6 +40,7 @@ using Test, Documenter, DocumenterVitepress
     @test occursin("display=\"true\"", html)
     @test occursin("<svg", html)
     @test occursin("Footnotes survive", html)
+    @test length(collect(eachmatch(r"class=\"footnotes-list\"", html))) == 1
     @test occursin("{{ untouched }}", html)
     println("RUNTIME_SMOKE_SITE=", docs)
 end

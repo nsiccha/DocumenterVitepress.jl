@@ -9,6 +9,7 @@
 - Migrate the template to VitePress 2, current Nolebase and Markdown plugins, declare Vue directly, and initialize MathJax before Markdown rendering.
 - Build the site when `install_npm=false`; that option skips installation only.
 - Preserve Documenter’s case-sensitive anchor IDs when VitePress normalizes citation and cross-reference links.
+- Use VitePress 2's built-in footnotes; loading the former footnote plugin as well duplicates the footnote list.
 
 ## v0.3.10 - 2026-11-23
 
