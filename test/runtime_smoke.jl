@@ -36,6 +36,8 @@ using Test, Documenter, DocumenterVitepress
     files = [joinpath(dir, f) for (dir, _, fs) in walkdir(joinpath(docs, "build")) for f in fs if f == "index.html"]
     @test !isempty(files)
     html = join(read.(files, String))
+    @test !occursin(r"""<script[^>]+src="[^"]*versions\.js"[^>]*>""", html)
+    @test !occursin(r"""<script[^>]+src=""[^>]*>""", html)
     @test occursin("mjx-container", html)
     @test occursin("display=\"true\"", html)
     @test occursin("<svg", html)

@@ -2,6 +2,11 @@
 
 ## unreleased
 
+## v0.3.12 - 2026-12-02
+
+- Omit deployment-owned `versions.js` from standalone builds, including CI jobs that skip deployment. Upgrade copied configs to the template’s conditional `versionsHead` entry.
+- Identify local version-picker state from `siteinfo.js`, so local builds served on a LAN and deployed trees previewed on localhost use the correct metadata.
+
 ## v0.3.11 - 2026-12-02
 
 - Bundle Node 26.14.0 through NodeJS 2.0.1 and use its paired npm command for builds and development servers, including Windows.
