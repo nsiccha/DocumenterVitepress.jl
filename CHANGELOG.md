@@ -5,6 +5,7 @@
 ## v0.3.13 - 2026-12-02
 
 - Require NodeJS 2.0.2, which packages npm 12.2.3 independently of Node 26.14.0 and keeps nested npm/npx commands on the selected runtime.
+- Permit the docs project's direct Git dependencies through `npm_cmd()` (`--allow-git=root`), as required by npm 12 for the template's exact VitePress fork pin. Transitive Git dependencies remain restricted and an explicit later CLI setting can override the default.
 - Verify strict installation and a clean lockfile install before the template render. Existing docs use the same `npm_cmd()` entry point; no system npm upgrade is required.
 
 ## v0.3.12 - 2026-12-02

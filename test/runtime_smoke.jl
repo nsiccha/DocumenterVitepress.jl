@@ -3,6 +3,8 @@ using Test, Documenter, DocumenterVitepress
 @testset "Bundled runtime and current template" begin
     @test strip(read(`$(DocumenterVitepress.nodejs_cmd()) --version`, String)) == "v26.14.0"
     @test strip(read(`$(DocumenterVitepress.npm_cmd()) --version`, String)) == "12.2.3"
+    @test strip(read(`$(DocumenterVitepress.npm_cmd()) config get allow-git`, String)) == "root"
+    @test strip(read(`$(DocumenterVitepress.npm_cmd()) --allow-git=none config get allow-git`, String)) == "none"
     root = mktempdir(; cleanup=get(ENV, "DOCUMENTERVITEPRESS_TEST_KEEP_SITE", "false") != "true")
     println("RUNTIME_SMOKE_SITE=", joinpath(root, "docs"))
     docs = joinpath(root, "docs")

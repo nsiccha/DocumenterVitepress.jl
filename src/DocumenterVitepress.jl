@@ -9,7 +9,19 @@ module DocumenterVitepress
 using Documenter: Documenter, Selectors
 
 using DocStringExtensions
-using NodeJS: nodejs_cmd, npm_cmd
+import NodeJS
+using NodeJS: nodejs_cmd
+
+"""
+    npm_cmd()
+
+Return the packaged npm command for documentation dependencies. Permit Git
+dependencies explicitly declared by the docs project, including the template's
+pinned VitePress fork. npm 12 otherwise disables Git dependencies by default.
+Transitive Git dependencies remain restricted; callers can override this
+default with a later `--allow-git=...` argument.
+"""
+npm_cmd() = `$(NodeJS.npm_cmd()) --allow-git=root`
 
 const ASSETS = normpath(joinpath(@__DIR__, "..", "assets"))
 
