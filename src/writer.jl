@@ -237,6 +237,13 @@ function render(doc::Documenter.Document, settings::MarkdownVitepress=MarkdownVi
         end
     end
 
+    # VitePress serves public assets in development and copies them into every
+    # static output. Write authoritative build metadata here, including when
+    # build_vitepress=false, after source/plugin assets have been copied.
+    open(joinpath(public_dir, "siteinfo.js"), "w") do io
+        println(io, "var DOCUMENTER_CURRENT_VERSION = ", JSON.json(deploy_decision.subfolder), ";")
+    end
+
     inventory = if settings.write_inventory
         version = settings.inventory_version
         if isnothing(version)
@@ -403,15 +410,6 @@ function build_vitepress(bases, base, i_base, builddir, subfolder, settings, doc
             end
             run(`$(npm_cmd()) run env -- vitepress build $(build_output_path)`)
         end
-        basedir = joinpath(builddir, "$i_base")
-        # Write version metadata only after the site output exists.
-        if isdir(basedir) && !isempty(readdir(basedir))
-            # Documenter normally writes this itself in `deploydocs`, but we're not using its versioning
-            open(joinpath(basedir, "siteinfo.js"), "w") do io
-                println(io, """var DOCUMENTER_CURRENT_VERSION = "$(subfolder)";""")
-            end
-        end
-
     catch e
         rethrow(e)
     finally

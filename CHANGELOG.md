@@ -2,6 +2,12 @@
 
 ## unreleased
 
+## v0.3.14 - 2026-12-02
+
+- Generate authoritative `siteinfo.js` in the Markdown output's public assets, including Markdown-only builds. VitePress development previews serve it directly and static builds copy the same metadata into each output.
+- Replace obsolete copied metadata only in generated output; consumers should remove tracked metadata stubs and manual copy steps.
+- Recognize standalone metadata that arrives after the version picker mounts, so development previews link to their actual root instead of falling back to `/dev/`.
+
 ## v0.3.13 - 2026-12-02
 
 - Require NodeJS 2.0.2, which packages npm 12.2.3 independently of Node 26.14.0 and keeps nested npm/npx commands on the selected runtime.

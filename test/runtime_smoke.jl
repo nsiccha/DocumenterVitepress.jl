@@ -41,6 +41,10 @@ using Test, Documenter, DocumenterVitepress
     files = [joinpath(dir, f) for (dir, _, fs) in walkdir(joinpath(docs, "build")) for f in fs if f == "index.html"]
     @test !isempty(files)
     html = join(read.(files, String))
+    metadata = read(joinpath(docs, "build", ".documenter", "public", "siteinfo.js"), String)
+    @test metadata == "var DOCUMENTER_CURRENT_VERSION = \"\";\n"
+    @test read(joinpath(docs, "build", "1", "siteinfo.js"), String) == metadata
+    @test !isfile(joinpath(docs, "build", ".documenter", "public", "versions.js"))
     @test !occursin(r"""<script[^>]+src="[^"]*versions\.js"[^>]*>""", html)
     @test !occursin(r"""<script[^>]+src=""[^>]*>""", html)
     @test occursin("mjx-container", html)

@@ -1,23 +1,42 @@
 using Test, Documenter, DocumenterVitepress
 
 @testset "Version metadata belongs to the build or the deployment" begin
-    function metadata_config(base, deploy_url=nothing; ci=nothing)
+    function metadata_config(base, deploy_url=nothing; ci=nothing, md_output_path=".documenter", stale_siteinfo=false)
         mktempdir() do dir
             dir = realpath(dir)
             mkpath(joinpath(dir, "src"))
             write(joinpath(dir, "src", "index.md"), "# Metadata\n")
+            if stale_siteinfo
+                mkpath(joinpath(dir, "src", "public"))
+                write(joinpath(dir, "src", "public", "siteinfo.js"), "var DOC_SITEINFO = {};\n")
+            end
             withenv("CI" => ci) do
                 makedocs(; sitename="Metadata", root=dir, remotes=nothing,
                     pages=["index.md"], warnonly=true,
                     format=MarkdownVitepress(;
                         repo="github.com/test/Test.jl", devbranch="main", devurl="dev",
-                        deploy_url, build_vitepress=false, write_inventory=false,
+                        deploy_url, md_output_path, build_vitepress=false, write_inventory=false,
                         deploy_decision=Documenter.DeployDecision(; all_ok=!isempty(base), subfolder=base)))
             end
-            read(joinpath(dir, "build", ".documenter", ".vitepress", "config.mts"), String)
+            generated = joinpath(dir, "build", md_output_path)
+            siteinfo = joinpath(generated, "public", "siteinfo.js")
+            @test isfile(siteinfo)
+            if isfile(siteinfo)
+                @test read(siteinfo, String) == "var DOCUMENTER_CURRENT_VERSION = \"$base\";\n"
+            end
+            @test !isfile(joinpath(generated, "public", "versions.js"))
+            if stale_siteinfo
+                @test read(joinpath(dir, "src", "public", "siteinfo.js"), String) == "var DOC_SITEINFO = {};\n"
+            end
+            read(joinpath(generated, ".vitepress", "config.mts"), String)
         end
     end
+
     versions_url(config) = only(match(r"const versionsJs = '([^']*)'", config).captures)
+
+    # Markdown-only development previews need the same authoritative metadata,
+    # including when a consumer still carries an obsolete source stub.
+    @test versions_url(metadata_config(""; md_output_path="generated", stale_siteinfo=true)) == ""
 
     # Standalone output has no deployment catalogue, even on a CI worker or
     # when the future publication uses a custom domain.
