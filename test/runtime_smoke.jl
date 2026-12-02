@@ -1,0 +1,45 @@
+using Test, Documenter, DocumenterVitepress
+
+@testset "Bundled runtime and current template" begin
+    @test strip(read(`$(DocumenterVitepress.nodejs_cmd()) --version`, String)) == "v26.14.0"
+    root = mktempdir(; cleanup=get(ENV, "DOCUMENTERVITEPRESS_TEST_KEEP_SITE", "false") != "true")
+    println("RUNTIME_SMOKE_SITE=", joinpath(root, "docs"))
+    docs = joinpath(root, "docs")
+    DocumenterVitepress.generate_template(docs)
+    write(joinpath(docs, "src", "index.md"), raw"""
+    # Runtime smoke
+
+    Inline ``x^2 + \alpha`` and display math:
+
+    ```math
+    \sum_{k=1}^{n} k = \frac{n(n+1)}{2}
+    ```
+
+    A footnote.[^runtime]
+
+    [^runtime]: Footnotes survive the current template.
+
+    ```@raw html
+    <span v-pre>{{ untouched }}</span>
+    ```
+    """)
+    rm(joinpath(docs, "src", "api.md"); force=true)
+    cd(docs) do
+        # Fail on engine or peer mismatches; no force/legacy-peer escape hatch.
+        run(`$(DocumenterVitepress.npm_cmd()) install --engine-strict --strict-peer-deps`)
+        run(`$(DocumenterVitepress.npm_cmd()) ls --all`)
+        makedocs(; root=docs, sitename="Runtime smoke", remotes=nothing,
+            pages=["Home" => "index.md"],
+            format=MarkdownVitepress(; repo="github.com/nsiccha/DocsRuntimeFixture.jl",
+                devbranch="main", install_npm=false, write_inventory=false))
+    end
+    files = [joinpath(dir, f) for (dir, _, fs) in walkdir(joinpath(docs, "build")) for f in fs if f == "index.html"]
+    @test !isempty(files)
+    html = join(read.(files, String))
+    @test occursin("mjx-container", html)
+    @test occursin("display=\"true\"", html)
+    @test occursin("<svg", html)
+    @test occursin("Footnotes survive", html)
+    @test occursin("{{ untouched }}", html)
+    println("RUNTIME_SMOKE_SITE=", docs)
+end

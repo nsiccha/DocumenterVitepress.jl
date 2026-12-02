@@ -379,11 +379,6 @@ function build_vitepress(bases, base, i_base, builddir, subfolder, settings, doc
         end
 
         cd(dirname(builddir)) do
-            # NodeJS_20_jll treats `npm` as a `FileProduct`, meaning that it has no associated environment variable
-            # when interpolating the `npm` command.
-            # However, `node() do ...` actually uses `withenv` internally, so we can wrap all invocations of `npm` in
-            # a `node()` block to ensure that the `npm` from the JLL finds the `node` from the JLL.
-
             package_json_path = joinpath(dirname(builddir), "package.json")
             template_path = joinpath(dirname(@__DIR__), "template", "package.json")
             build_output_path = joinpath(builddir, settings.md_output_path)
@@ -403,40 +398,13 @@ function build_vitepress(bases, base, i_base, builddir, subfolder, settings, doc
                     end
                     merge_plugin_dependencies!(package_json_path, doc)
                 end
-                # wrap in `node(...) do _`
-                node(; adjust_PATH = true, adjust_LIBPATH = true) do _
-                    # On Windows systems
-                    if Sys.iswindows()
-                        # system_npm = "C:\\Program Files\\nodejs\\npm.cmd"
-                        # install dependecies
-                        run(`cmd /c $npm install`)
-                        # run(`cmd /c $npm exec vitepress build $build_output_path`) # activate once a new > NodeJS_20_jll artifact is available.
-                        # Debugging alternative
-                        # run(`cmd /c "set DEBUG=vitepress:* & $npm exec vitepress build $build_output_path"`)
-                        @warn "On Windows, use `npm run docs:dev` and `npm run docs:build` directly in the terminal inside your `docs` folder."
-                        @info "Go to https://nodejs.org/en, download, and install the latest version. Version 22.11.0 or higher should work."
-                    else
-                        # Surface npm's real error, not a bare ProcessExited.
-                        npm_out = IOBuffer()
-                        npm_err = IOBuffer()
-                        try
-                            run(pipeline(`$(npm) install`; stdout=npm_out, stderr=npm_err))
-                        catch e
-                            stdout_text = String(take!(npm_out))
-                            stderr_text = String(take!(npm_err))
-                            log_msg = "npm install failed"
-                            isempty(stdout_text) || (log_msg *= "\n── npm install stdout ──\n" * stdout_text)
-                            isempty(stderr_text) || (log_msg *= "\n── npm install stderr ──\n" * stderr_text)
-                            @error log_msg
-                            rethrow(e)
-                        end
-                        run(`$(npm) run env -- vitepress build $(build_output_path)`)
-                    end
-                end
+                # npm_cmd carries the paired Node executable into lifecycle scripts.
+                run(`$(npm_cmd()) install`)
             end
+            run(`$(npm_cmd()) run env -- vitepress build $(build_output_path)`)
         end
         basedir = joinpath(builddir, "$i_base")
-        # On Windows, the build is manual. This check ensures we only write `siteinfo.js` if the build output directory exists and is not empty. This also handles cases where an automated build might fail on other systems.
+        # Write version metadata only after the site output exists.
         if isdir(basedir) && !isempty(readdir(basedir))
             # Documenter normally writes this itself in `deploydocs`, but we're not using its versioning
             open(joinpath(basedir, "siteinfo.js"), "w") do io

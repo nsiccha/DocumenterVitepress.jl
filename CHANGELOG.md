@@ -2,6 +2,14 @@
 
 ## unreleased
 
+## v0.3.11 - 2026-12-02
+
+- Bundle Node 26.14.0 through NodeJS 2.0.1 and use its paired npm command for builds and development servers, including Windows.
+- Expose `DocumenterVitepress.nodejs_cmd()` and `DocumenterVitepress.npm_cmd()` for tools that install dependencies or serve the same documentation environment.
+- Migrate the template to VitePress 2, current Nolebase and Markdown plugins, declare Vue directly, and initialize MathJax before Markdown rendering.
+- Build the site when `install_npm=false`; that option skips installation only.
+- Preserve Documenter’s case-sensitive anchor IDs when VitePress normalizes citation and cross-reference links.
+
 ## v0.3.10 - 2026-11-23
 
 - Fixed `@ansi` blocks being written to the page unexpanded (as a literal ` ```@ansi ` fence, with no colored output) on Documenter v1.20. Their matcher called `Documenter.iscode(node, r"^@ansi")`, and since Documenter v1.20 `iscode` compares the info string to a string instead of matching a `Regex`, so it never matched. The info string is now matched directly.

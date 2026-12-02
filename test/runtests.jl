@@ -3,6 +3,7 @@ using DocumenterVitepress.Documenter
 using Test
 
 include("citations.jl")
+include("runtime_smoke.jl")
 
 
 @testset "frontmatter YAML escaping" begin

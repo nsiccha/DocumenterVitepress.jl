@@ -38,20 +38,10 @@ function run_vitepress_command(builddir::String, command::String; md_output_path
         end
         # We have to be here, so that the package.json is picked up by npm.
         cd(dirname(builddir)) do
-            # NodeJS_20_jll treats `npm` as a `FileProduct`, meaning that it has no associated environment variable
-            # when interpolating the `npm` command.
-            # However, `node() do ...` actually uses `withenv` internally, so we can wrap all invocations of `npm` in
-            # a `node()` block to ensure that the `npm` from the JLL finds the `node` from the JLL.
-            node(; adjust_PATH = true, adjust_LIBPATH = true) do _
-                if should_remove_package_json
-                    if !isfile(joinpath(dirname(builddir), "package.json"))
-                        cp(joinpath(dirname(@__DIR__), "template", "package.json"), joinpath(dirname(builddir), "package.json"))
-                        should_remove_package_json = true
-                    end
-                    run(`$(npm) install`)
-                end
-                run(`$(npm) run env -- vitepress $command $(normpath(joinpath(splitpath(builddir)[end], md_output_path))) $(kwargs)`)
+            if should_remove_package_json
+                run(`$(npm_cmd()) install`)
             end
+            run(`$(npm_cmd()) run env -- vitepress $command $(normpath(joinpath(splitpath(builddir)[end], md_output_path))) $(kwargs)`)
         end
     catch e
         rethrow(e)

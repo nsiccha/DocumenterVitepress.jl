@@ -1,11 +1,12 @@
 import { defineConfig } from 'vitepress'
 import { tabsMarkdownPlugin } from 'vitepress-plugin-tabs'
-import { mathjaxPlugin } from './mathjax-plugin'
-import { juliaReplTransformer } from './julia-repl-transformer'
+import { mathjaxPlugin } from './mathjax-plugin.ts'
+import { juliaReplTransformer } from './julia-repl-transformer.ts'
 import footnote from "markdown-it-footnote";
 import path from 'path'
 
 const mathjax = mathjaxPlugin()
+await mathjax.init
 
 const baseTemp = {
   base: 'REPLACE_ME_DOCUMENTER_VITEPRESS',// TODO: replace this in makedocs!
@@ -39,6 +40,9 @@ export default defineConfig({
   ],
   
   markdown: {
+    // Documenter emits explicit, case-sensitive anchors for headings, API
+    // entries and citations. Preserve them when VitePress normalizes links.
+    anchor: { slugify: (anchor) => anchor },
     component: { inlineTags: ['CitationPreview'] },
     codeTransformers: [juliaReplTransformer()],
     config(md) {
@@ -60,7 +64,7 @@ export default defineConfig({
     },
     resolve: {
       alias: {
-        '@': path.resolve(__dirname, '../components')
+        '@': path.resolve(import.meta.dirname, '../components')
       }
     },
     optimizeDeps: {
