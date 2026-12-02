@@ -2,6 +2,11 @@
 
 ## unreleased
 
+## v0.3.13 - 2026-12-02
+
+- Require NodeJS 2.0.2, which packages npm 12.2.3 independently of Node 26.14.0 and keeps nested npm/npx commands on the selected runtime.
+- Verify strict installation and a clean lockfile install before the template render. Existing docs use the same `npm_cmd()` entry point; no system npm upgrade is required.
+
 ## v0.3.12 - 2026-12-02
 
 - Omit deployment-owned `versions.js` from standalone builds, including CI jobs that skip deployment. Upgrade copied configs to the template’s conditional `versionsHead` entry.

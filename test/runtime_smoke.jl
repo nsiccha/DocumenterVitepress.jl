@@ -2,6 +2,7 @@ using Test, Documenter, DocumenterVitepress
 
 @testset "Bundled runtime and current template" begin
     @test strip(read(`$(DocumenterVitepress.nodejs_cmd()) --version`, String)) == "v26.14.0"
+    @test strip(read(`$(DocumenterVitepress.npm_cmd()) --version`, String)) == "12.2.3"
     root = mktempdir(; cleanup=get(ENV, "DOCUMENTERVITEPRESS_TEST_KEEP_SITE", "false") != "true")
     println("RUNTIME_SMOKE_SITE=", joinpath(root, "docs"))
     docs = joinpath(root, "docs")
@@ -27,6 +28,8 @@ using Test, Documenter, DocumenterVitepress
     cd(docs) do
         # Fail on engine or peer mismatches; no force/legacy-peer escape hatch.
         run(`$(DocumenterVitepress.npm_cmd()) install --engine-strict --strict-peer-deps`)
+        # npm ci removes the previous install and verifies the generated lock.
+        run(`$(DocumenterVitepress.npm_cmd()) ci --engine-strict --strict-peer-deps`)
         run(`$(DocumenterVitepress.npm_cmd()) ls --all`)
         makedocs(; root=docs, sitename="Runtime smoke", remotes=nothing,
             pages=["Home" => "index.md"],
