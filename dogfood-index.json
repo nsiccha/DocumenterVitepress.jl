@@ -3,20 +3,20 @@
   "line": {
     "repo": "nsiccha/DocumenterVitepress.jl",
     "ref": "dogfood",
-    "sha": "2e920591ba2b5e36e1866442e1ad740f930b8147"
+    "sha": "43715185350028950801b05d0a9cb5286fbc2503"
   },
   "upstream": {
     "repo": "LuxDL/DocumenterVitepress.jl",
     "ref": "main",
     "sha": "dbc82c7a5306256e913cd685a65589a0e7685958"
   },
-  "prepared_at": "2026-11-28T13:29:01Z",
+  "prepared_at": "2026-12-05T12:19:47Z",
   "problems": [
     {
       "id": "html-backslashes",
       "role": "fix",
       "title": "Preserve backslashes in HTML rendered by Julia examples",
-      "summary": "HTML output is embedded in a JavaScript template literal. Literal backslashes could disappear or make the VitePress build reject the page. Upstream merged the fix as pull request #408 on 23 November 2026, so the dogfood branch inherits it and no longer differs from upstream main.",
+      "summary": "HTML output is embedded in a JavaScript template literal. Literal backslashes could disappear or make the VitePress build reject the page. Upstream merged the fix as pull request #408 on 23 November 2026, so the dogfood branch inherits it unchanged.",
       "repairs": [],
       "upstream_refs": [
         {
@@ -48,6 +48,15 @@
           "base": "dbc82c7a5306256e913cd685a65589a0e7685958",
           "julia": "1.10.12",
           "tests": [
+            "test/runtests.jl (complete, including test/runtime_smoke.jl, test/version_metadata.jl, the VitePress round-trip build and the citation previews)"
+          ],
+          "result": "passed",
+          "detail": "All 218 checks in 18 top-level test sets passed on Linux, including the 5 output assertions for HTML escaping. NodeJS 2.0.2 was taken from nsiccha/NodeJS.jl at 0d6d10698fac72c61f7094bfbe4b65f67330d84c, because General's newest NodeJS release is 2.0.0 and Julia 1.10 has no [sources]. Windows and macOS were not run. Tested dogfood commit 43715185350028950801b05d0a9cb5286fbc2503."
+        },
+        {
+          "base": "dbc82c7a5306256e913cd685a65589a0e7685958",
+          "julia": "1.10.12",
+          "tests": [
             "test/runtests.jl (complete, including the VitePress round-trip build and the citation previews)"
           ],
           "result": "passed",
@@ -61,6 +70,227 @@
           "result": "passed",
           "detail": "All 5 output assertions passed. A full documentation site build was outside this run. Tested dogfood commit cfb6935884562fabce841b801bb1fe122ffd1833.",
           "julia": "1.10.12"
+        }
+      ]
+    },
+    {
+      "id": "vitepress2-node26",
+      "role": "fix",
+      "title": "Build with VitePress 2 on a bundled Node 26 and current npm, on every platform",
+      "summary": "The template targets VitePress 1.6 and builds use the Node 20 of NodeJS_20_jll; on Windows the build step is skipped and users are asked to install Node themselves. The branch bundles Node 26.14.0 with npm 12 through NodeJS.jl, runs every install and build through the paired `npm_cmd()` (also when `install_npm=false`, which now skips only the installation), migrates the template to VitePress 2 and its built-in footnotes, and keeps Documenter's case-sensitive anchor IDs when VitePress normalizes links.",
+      "repairs": [],
+      "upstream_refs": [
+        {
+          "url": "https://github.com/LuxDL/DocumenterVitepress.jl/issues/303",
+          "relation": "related"
+        },
+        {
+          "url": "https://github.com/LuxDL/DocumenterVitepress.jl/issues/396",
+          "relation": "related"
+        }
+      ],
+      "fix": {
+        "branch": "dogfood",
+        "commits": [
+          {
+            "sha": "7052ccd1a5c1b937368462e1d0dcdafdd4503a70",
+            "title": "Use bundled Node 26 and migrate the current VitePress template",
+            "original": [
+              "7052ccd1a5c1b937368462e1d0dcdafdd4503a70"
+            ]
+          },
+          {
+            "sha": "2a150d0fa05e8803431791c6d21354ee031a839c",
+            "title": "Use VitePress built-in footnotes without duplicate lists",
+            "original": [
+              "2a150d0fa05e8803431791c6d21354ee031a839c"
+            ]
+          },
+          {
+            "sha": "bbe1c5df4897b972c3f2a0ab350d0a090f0f9c44",
+            "title": "Require separately packaged current npm and test clean strict installs",
+            "original": [
+              "bbe1c5df4897b972c3f2a0ab350d0a090f0f9c44"
+            ]
+          },
+          {
+            "sha": "836f2bd33a1d2ab2efb0484f8bfcfe04ba3f1d0d",
+            "title": "Load Documenter through DocumenterVitepress in the runtime smoke test",
+            "original": [
+              "836f2bd33a1d2ab2efb0484f8bfcfe04ba3f1d0d"
+            ]
+          }
+        ],
+        "why_together": "One toolchain change. The first commit replaces NodeJS_20_jll with NodeJS.jl's paired commands and migrates the template to VitePress 2. The second corrects it: VitePress 2 has built-in footnotes, and loading the former plugin as well duplicated the footnote list. The third moves to the NodeJS.jl release that packages npm 12 separately and checks strict, clean installs. The fourth lets the runtime smoke test the first commit added load under Pkg.test(): it imported Documenter, which the test environment does not list. Their version and changelog lines interleave with the other problems' commits on the branch; the code does not."
+      },
+      "depends_on": [],
+      "requires": [
+        {
+          "name": "NodeJS.jl 2.0.2",
+          "repo": "nsiccha/NodeJS.jl",
+          "sha": "0d6d10698fac72c61f7094bfbe4b65f67330d84c",
+          "why": "Bundles Node 26.14.0 with a separately packaged npm 12.2.3 and supplies the paired node, npm and npx commands. General's newest NodeJS release is 2.0.0, so a Julia 1.10 environment adds this commit by URL."
+        }
+      ],
+      "validation": [
+        {
+          "base": "dbc82c7a5306256e913cd685a65589a0e7685958",
+          "julia": "1.10.12",
+          "tests": [
+            "test/runtests.jl (complete, including test/runtime_smoke.jl, test/version_metadata.jl, the VitePress round-trip build and the citation previews)"
+          ],
+          "result": "passed",
+          "detail": "All 218 checks in 18 top-level test sets passed on Linux. NodeJS 2.0.2 was taken from nsiccha/NodeJS.jl at 0d6d10698fac72c61f7094bfbe4b65f67330d84c, because General's newest NodeJS release is 2.0.0 and Julia 1.10 has no [sources]. Windows and macOS were not run. Tested dogfood commit 43715185350028950801b05d0a9cb5286fbc2503."
+        },
+        {
+          "base": "dbc82c7a5306256e913cd685a65589a0e7685958",
+          "julia": "1.10.12",
+          "tests": [
+            "Renderer regression run",
+            "Final-template checks",
+            "Managed documentation build and scaffold",
+            "Browser views at 1400 and 980 pixels, light and dark"
+          ],
+          "result": "passed",
+          "detail": "The fix's author ran these before publishing the first two commits on 2 December 2026: 129 of 129 renderer assertions on 7052ccd1a5c1b937368462e1d0dcdafdd4503a70, then all eight final-template checks with 2a150d0fa05e8803431791c6d21354ee031a839c, including exactly one footnote list; a clean-checkout managed build and scaffold; and four inspected browser views with rendered math and real version-picker clicks. Five Node/npm pairing assertions passed on Linux, and all nine platform archives matched the official checksums. Windows and macOS binaries were not executed."
+        }
+      ]
+    },
+    {
+      "id": "standalone-version-metadata",
+      "role": "fix",
+      "title": "Give standalone builds and development previews their own version metadata",
+      "summary": "Since the version picker loads `versions.js` from the deployment root, a standalone build (a local build, or a CI job that skips deployment) requests a `versions.js` that only deployment writes, and a VitePress development preview has no `siteinfo.js`, so its version menu falls back to `/dev/`. The branch adds the deployment-root script only for deployed builds, writes `siteinfo.js` into the Markdown output's public assets for every build (Markdown-only builds included), and lets the picker recognize metadata that arrives after it mounts.",
+      "repairs": [],
+      "upstream_refs": [
+        {
+          "url": "https://github.com/LuxDL/DocumenterVitepress.jl/pull/406",
+          "relation": "related"
+        }
+      ],
+      "fix": {
+        "branch": "dogfood",
+        "commits": [
+          {
+            "sha": "101933ed012a1d5cef278d3e3741e78d19e156b6",
+            "title": "Keep deployment version metadata out of standalone docs builds",
+            "original": [
+              "101933ed012a1d5cef278d3e3741e78d19e156b6"
+            ]
+          },
+          {
+            "sha": "35f9df9da53662dfc20d7ee2f7dcc0d243e60073",
+            "title": "Generate and recognize version metadata in development previews",
+            "original": [
+              "35f9df9da53662dfc20d7ee2f7dcc0d243e60073"
+            ]
+          },
+          {
+            "sha": "43715185350028950801b05d0a9cb5286fbc2503",
+            "title": "Load Documenter through DocumenterVitepress in the version metadata tests",
+            "original": [
+              "43715185350028950801b05d0a9cb5286fbc2503"
+            ]
+          }
+        ],
+        "why_together": "The second commit completes the first for development previews and Markdown-only builds, in the same writer, configuration and version picker. The third lets the version metadata tests the first commit added load under Pkg.test(), as the toolchain group's last commit does for its test. They edit the VitePress 2 configuration and version picker that the toolchain change migrated, so they apply on top of it."
+      },
+      "depends_on": [
+        "vitepress2-node26"
+      ],
+      "requires": [
+        {
+          "name": "NodeJS.jl 2.0.2",
+          "repo": "nsiccha/NodeJS.jl",
+          "sha": "0d6d10698fac72c61f7094bfbe4b65f67330d84c",
+          "why": "Bundles Node 26.14.0 with a separately packaged npm 12.2.3 and supplies the paired node, npm and npx commands. General's newest NodeJS release is 2.0.0, so a Julia 1.10 environment adds this commit by URL."
+        }
+      ],
+      "validation": [
+        {
+          "base": "dbc82c7a5306256e913cd685a65589a0e7685958",
+          "julia": "1.10.12",
+          "tests": [
+            "test/runtests.jl (complete, including test/runtime_smoke.jl, test/version_metadata.jl, the VitePress round-trip build and the citation previews)"
+          ],
+          "result": "passed",
+          "detail": "All 218 checks in 18 top-level test sets passed on Linux, including the version metadata tests. NodeJS 2.0.2 was taken from nsiccha/NodeJS.jl at 0d6d10698fac72c61f7094bfbe4b65f67330d84c, because General's newest NodeJS release is 2.0.0 and Julia 1.10 has no [sources]. Windows and macOS were not run. Tested dogfood commit 43715185350028950801b05d0a9cb5286fbc2503."
+        },
+        {
+          "base": "dbc82c7a5306256e913cd685a65589a0e7685958",
+          "julia": "1.10.12",
+          "tests": [
+            "Version metadata assertions",
+            "Runtime assertions with strict npm install and clean npm ci",
+            "VitePress development, standalone static and assembled versioned output in a browser"
+          ],
+          "result": "passed",
+          "detail": "The fix's author ran these on 35f9df9da53662dfc20d7ee2f7dcc0d243e60073 before publishing it on 2 December 2026: all 83 metadata assertions and 16 runtime assertions, and 12 browser views (1400 and 980 pixels, light and dark) with metadata requests, local root navigation, real catalogue navigation and no missing assets or page errors. The same metadata assertions had 17 failures against the published writer before the fix."
+        }
+      ]
+    },
+    {
+      "id": "vitepress-fork-pin",
+      "role": "fix",
+      "title": "Pin new templates to our VitePress 2 release with DocSearch 5 (our own builds only)",
+      "summary": "This serves only our own documentation builds and is not meant for upstream. VitePress 2.0.0-alpha.21 still installs DocSearch 4.7; new templates instead pin an exact commit of our VitePress fork that carries DocSearch 5.2.0, and because npm 12 refuses Git dependencies by default, `npm_cmd()` allows the docs project's direct Git dependencies (`--allow-git=root`). Transitive Git dependencies stay restricted, and an explicit later setting wins.",
+      "repairs": [],
+      "upstream_refs": [],
+      "fix": {
+        "branch": "dogfood",
+        "commits": [
+          {
+            "sha": "5e5ea4a068f1f4391d0e2d14479c7df343fe04b6",
+            "title": "Adopt the published VitePress 2 DocSearch 5 release in new templates",
+            "original": [
+              "5e5ea4a068f1f4391d0e2d14479c7df343fe04b6"
+            ]
+          },
+          {
+            "sha": "5ca8e3725da50b69eb0059909eedc531e2d53404",
+            "title": "Allow direct Git docs dependencies under npm 12 defaults",
+            "original": [
+              "5ca8e3725da50b69eb0059909eedc531e2d53404"
+            ]
+          }
+        ],
+        "why_together": "The second commit exists only because of the first commit's Git pin under npm 12. Upstream would follow a published VitePress release instead, so neither is proposed there."
+      },
+      "depends_on": [
+        "vitepress2-node26"
+      ],
+      "requires": [
+        {
+          "name": "VitePress 2 release with DocSearch 5",
+          "repo": "nsiccha/vitepress",
+          "sha": "53a9ed7a6cd3b5e9b493bce186c028e8b9f62ad4",
+          "why": "The template's package.json pins this exact commit of our VitePress fork."
+        },
+        {
+          "name": "NodeJS.jl 2.0.2",
+          "repo": "nsiccha/NodeJS.jl",
+          "sha": "0d6d10698fac72c61f7094bfbe4b65f67330d84c",
+          "why": "Bundles Node 26.14.0 with a separately packaged npm 12.2.3 and supplies the paired node, npm and npx commands. General's newest NodeJS release is 2.0.0, so a Julia 1.10 environment adds this commit by URL."
+        }
+      ],
+      "validation": [
+        {
+          "base": "dbc82c7a5306256e913cd685a65589a0e7685958",
+          "julia": "1.10.12",
+          "tests": [
+            "test/runtests.jl (complete, including test/runtime_smoke.jl, test/version_metadata.jl, the VitePress round-trip build and the citation previews)"
+          ],
+          "result": "passed",
+          "detail": "All 218 checks in 18 top-level test sets passed on Linux. NodeJS 2.0.2 was taken from nsiccha/NodeJS.jl at 0d6d10698fac72c61f7094bfbe4b65f67330d84c, because General's newest NodeJS release is 2.0.0 and Julia 1.10 has no [sources]. Windows and macOS were not run. Tested dogfood commit 43715185350028950801b05d0a9cb5286fbc2503."
+        },
+        {
+          "base": "dbc82c7a5306256e913cd685a65589a0e7685958",
+          "julia": "1.10.12",
+          "tests": [
+            "Renderer checks from a fresh npm cache"
+          ],
+          "result": "passed",
+          "detail": "The fix's author ran these on 5ca8e3725da50b69eb0059909eedc531e2d53404 with NodeJS.jl 0d6d10698fac72c61f7094bfbe4b65f67330d84c before publishing on 2 December 2026: 13 renderer checks, covering a strict engine and peer install, a clean strict npm ci, npm ls, an actual VitePress render, math, one footnote list, literal Vue text and standalone metadata. The earlier template commit had all three DocSearch packages at 5.2.0."
         }
       ]
     }
