@@ -1,4 +1,4 @@
-using Test, Documenter, DocumenterVitepress
+using Test, DocumenterVitepress, DocumenterVitepress.Documenter
 
 @testset "Bundled runtime and current template" begin
     @test strip(read(`$(DocumenterVitepress.nodejs_cmd()) --version`, String)) == "v26.14.0"
