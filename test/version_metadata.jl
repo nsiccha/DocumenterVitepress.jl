@@ -1,4 +1,4 @@
-using Test, Documenter, DocumenterVitepress
+using Test, DocumenterVitepress, DocumenterVitepress.Documenter
 
 @testset "Version metadata belongs to the build or the deployment" begin
     function metadata_config(base, deploy_url=nothing; ci=nothing, md_output_path=".documenter", stale_siteinfo=false)
