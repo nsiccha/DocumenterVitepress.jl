@@ -2,6 +2,13 @@
 
 ## unreleased
 
+- The default template and this package's own docs now use VitePress 2 (`^2.0.0-alpha.21`) [#303](https://github.com/LuxDL/DocumenterVitepress.jl/issues/303). Sites that use the default `package.json` and `config.mts` need no changes. **Sites that keep their own copies must update them**, because the `VersionPicker.vue` that DocumenterVitepress copies into every build now imports a VitePress 2 component:
+  - `package.json`: set `"vitepress": "^2.0.0-alpha.21"`, `"vitepress-plugin-tabs": "^0.9.1"` and `"@nolebase/vitepress-plugin-enhanced-readabilities": "^2.21.1"`, and remove `markdown-it-footnote` and `@types/markdown-it-footnote`. Adding `"type": "module"` is optional and silences Vite's warnings about the config loader.
+  - `config.mts`: remove the `markdown-it-footnote` import and `md.use(footnote)`. VitePress 2 renders footnotes itself, and with both the list of footnotes appears twice.
+  - `config.mts`: add `anchor: { slugify: (str) => str.trim().replace(/\s+/g, '-') }` to `markdown`. VitePress 2 passes every link fragment through `slugify`, and its default lower-cases them, which breaks links to Documenter's case-sensitive anchors (cross-references, docstrings, citations).
+  - `config.mts`, optional: import `./mathjax-plugin.ts` and `./julia-repl-transformer.ts` with their extension and use `import.meta.dirname` instead of `__dirname`, which silences the remaining warnings.
+  - A custom `VersionPicker.vue` must use `VPNavMenuGroup`; `VPNavBarMenuGroup` and `VPNavScreenMenuGroup` no longer exist.
+- With that `slugify`, a heading that Documenter does not anchor (for example one in a docstring or in evaluated Markdown output) gets an id that keeps its case, such as `Extended-help` instead of `extended-help`. Headings that Documenter anchors are unaffected.
 - The bundled Node.js is now 24 (`NodeJS_24_jll`) instead of 20.12.2 (`NodeJS_20_jll`). Node 20 reached end-of-life in April 2026, and VitePress 2 does not build on 20.12.2: its Vite 8 needs Node `^20.19.0 || >=22.12.0`. `NodeJS_24_jll` has no builds for 32-bit Windows and ARMv7 Linux.
 
 ## v0.3.10 - 2026-11-23

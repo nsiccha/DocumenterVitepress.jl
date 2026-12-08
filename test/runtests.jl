@@ -294,6 +294,51 @@ end
     end
 end
 
+@testset "footnotes and math (full vitepress round-trip)" begin
+    mktempdir() do dir
+        dir = realpath(dir)
+        src = joinpath(dir, "src")
+        mkpath(src)
+        write(joinpath(src, "index.md"), raw"""
+        # Page
+
+        Inline ``x^2`` and display math:
+
+        ```math
+        \sum_{k=1}^{n} k = \frac{n(n+1)}{2}
+        ```
+
+        A footnote.[^note]
+
+        [^note]: The footnote text.
+        """)
+        run(pipeline(`$(Documenter.git()) -C $dir init --quiet`, stdout=devnull))
+
+        Documenter.makedocs(;
+            sitename = "Test",
+            root = dir,
+            source = "src",
+            build = "build",
+            warnonly = true,
+            remotes = nothing,
+            format = DocumenterVitepress.MarkdownVitepress(
+                repo = "github.com/test/Test.jl",
+                devbranch = "main",
+                devurl = "dev",
+                deploy_decision = Documenter.DeployDecision(; all_ok = false),
+            ),
+            pages = ["index.md"],
+        )
+
+        html = read(joinpath(dir, "build", "1", "index.html"), String)
+        # VitePress 2 renders footnotes itself. With `markdown-it-footnote` loaded
+        # as well, the list of footnotes appears twice.
+        @test length(collect(eachmatch(r"class=\"footnotes-list\"", html))) == 1
+        @test occursin("The footnote text.", html)
+        @test occursin("<mjx-container", html)
+    end
+end
+
 @testset "REPL block ANSI color output (issue #373)" begin
     # Colored `@repl` output becomes one `ansi` fence with a `julia-repl-runs=`
     # spec; plain `@repl` stays one `julia` block. Markdown flush-left so the
