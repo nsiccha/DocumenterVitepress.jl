@@ -3,7 +3,8 @@
 ## unreleased
 
 - The default template and this package's own docs now use VitePress 2 (`^2.0.0-alpha.21`) [#303](https://github.com/LuxDL/DocumenterVitepress.jl/issues/303). Sites that use the default `package.json` and `config.mts` need no changes. **Sites that keep their own copies must update them**, because the `VersionPicker.vue` that DocumenterVitepress copies into every build now imports a VitePress 2 component:
-  - `package.json`: set `"vitepress": "^2.0.0-alpha.21"`, `"vitepress-plugin-tabs": "^0.9.1"` and `"@nolebase/vitepress-plugin-enhanced-readabilities": "^2.21.1"`, and remove `markdown-it-footnote` and `@types/markdown-it-footnote`. Adding `"type": "module"` is optional and silences Vite's warnings about the config loader.
+  - `package.json`: set `"vitepress": "^2.0.0-alpha.21"` and `"vitepress-plugin-tabs": "^0.9.1"`, and remove `markdown-it-footnote` and `@types/markdown-it-footnote`. Adding `"type": "module"` is optional and silences Vite's warnings about the config loader.
+  - `package.json`, optional: the default template now uses `"@nolebase/vitepress-plugin-enhanced-readabilities": "^2.21.1"`, which needs VitePress 2. The previously pinned `~2.18.2` also installs and builds with VitePress 2.
   - `config.mts`: remove the `markdown-it-footnote` import and `md.use(footnote)`. VitePress 2 renders footnotes itself, and with both the list of footnotes appears twice.
   - `config.mts`: add `anchor: { slugify: (str) => str.trim().replace(/\s+/g, '-') }` to `markdown`. VitePress 2 passes every link fragment through `slugify`, and its default lower-cases them, which breaks links to Documenter's case-sensitive anchors (cross-references, docstrings, citations).
   - `config.mts`, optional: import `./mathjax-plugin.ts` and `./julia-repl-transformer.ts` with their extension and use `import.meta.dirname` instead of `__dirname`, which silences the remaining warnings.
