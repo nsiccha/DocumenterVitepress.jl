@@ -2,6 +2,8 @@
 
 ## unreleased
 
+- The bundled Node.js is now 24 (`NodeJS_24_jll`) instead of 20.12.2 (`NodeJS_20_jll`). Node 20 reached end-of-life in April 2026, and VitePress 2 does not build on 20.12.2: its Vite 8 needs Node `^20.19.0 || >=22.12.0`. `NodeJS_24_jll` has no builds for 32-bit Windows and ARMv7 Linux.
+
 ## v0.3.10 - 2026-11-23
 
 - Fixed `@ansi` blocks being written to the page unexpanded (as a literal ` ```@ansi ` fence, with no colored output) on Documenter v1.20. Their matcher called `Documenter.iscode(node, r"^@ansi")`, and since Documenter v1.20 `iscode` compares the info string to a string instead of matching a `Regex`, so it never matched. The info string is now matched directly.

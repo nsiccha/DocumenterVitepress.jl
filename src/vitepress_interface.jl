@@ -38,7 +38,7 @@ function run_vitepress_command(builddir::String, command::String; md_output_path
         end
         # We have to be here, so that the package.json is picked up by npm.
         cd(dirname(builddir)) do
-            # NodeJS_20_jll treats `npm` as a `FileProduct`, meaning that it has no associated environment variable
+            # NodeJS_24_jll treats `npm` as a `FileProduct`, meaning that it has no associated environment variable
             # when interpolating the `npm` command.
             # However, `node() do ...` actually uses `withenv` internally, so we can wrap all invocations of `npm` in
             # a `node()` block to ensure that the `npm` from the JLL finds the `node` from the JLL.
