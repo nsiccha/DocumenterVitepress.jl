@@ -3,14 +3,14 @@
   "line": {
     "repo": "nsiccha/DocumenterVitepress.jl",
     "ref": "dogfood",
-    "sha": "c5dd0851929f4a9d30fcee40fa6ea8755f076560"
+    "sha": "c1cee2461575f9de0725d3b85a841c9d1d48df17"
   },
   "upstream": {
     "repo": "LuxDL/DocumenterVitepress.jl",
     "ref": "main",
     "sha": "dbc82c7a5306256e913cd685a65589a0e7685958"
   },
-  "prepared_at": "2026-12-12T19:44:11Z",
+  "prepared_at": "2026-12-20T12:49:58Z",
   "problems": [
     {
       "id": "html-backslashes",
@@ -77,7 +77,7 @@
       "id": "vitepress2-node26",
       "role": "fix",
       "title": "Build with VitePress 2 on a bundled Node 26 and current npm, on every platform",
-      "summary": "The template targets VitePress 1.6 and builds use the Node 20 of NodeJS_20_jll; on Windows the build step is skipped and users are asked to install Node themselves. The branch bundles Node 26.14.0 with npm 12 through NodeJS.jl, runs every install and build through the paired `npm_cmd()` (also when `install_npm=false`, which now skips only the installation), migrates the template to VitePress 2 and its built-in footnotes, and keeps Documenter's case-sensitive anchor IDs when VitePress normalizes links.",
+      "summary": "The Windows build previously required a separate Node installation. The branch pairs Node 26.14.0 with npm 12 via NodeJS.jl on supported platforms and migrates the template to VitePress 2 with built-in footnotes and case-sensitive anchors. VitePress 2 loads grammars by fence language, so a coloured REPL block can fail with Shiki’s missing Julia language error. Both configurations now preload Julia.",
       "repairs": [],
       "upstream_refs": [
         {
@@ -87,6 +87,10 @@
         {
           "url": "https://github.com/LuxDL/DocumenterVitepress.jl/issues/396",
           "relation": "related"
+        },
+        {
+          "relation": "related",
+          "url": "https://github.com/LuxDL/DocumenterVitepress.jl/pull/374"
         }
       ],
       "fix": {
@@ -119,9 +123,16 @@
             "original": [
               "836f2bd33a1d2ab2efb0484f8bfcfe04ba3f1d0d"
             ]
+          },
+          {
+            "sha": "c1cee2461575f9de0725d3b85a841c9d1d48df17",
+            "title": "Preload Julia for REPL transcripts with ANSI output",
+            "original": [
+              "c1cee2461575f9de0725d3b85a841c9d1d48df17"
+            ]
           }
         ],
-        "why_together": "One toolchain change. The first commit replaces NodeJS_20_jll with NodeJS.jl's paired commands and migrates the template to VitePress 2. The second corrects it: VitePress 2 has built-in footnotes, and loading the former plugin as well duplicated the footnote list. The third moves to the NodeJS.jl release that packages npm 12 separately and checks strict, clean installs. The fourth lets the runtime smoke test the first commit added load under Pkg.test(): it imported Documenter, which the test environment does not list. Their version and changelog lines interleave with the other problems' commits on the branch; the code does not."
+        "why_together": "The migration needs a newer Node, the paired npm commands and the VitePress 2 configuration. The next three commits remove duplicate footnotes and check the bundled runtime and strict installs. For a template already on VitePress 2, the last commit alone addresses mixed REPL blocks. An ANSI fence calls the transformer from #374, which needs Julia synchronously to highlight input. Preload Julia under markdown.languages in the template and in any custom configuration that uses the transformer. The smoke test builds a page with no preceding Julia fence and checks the prompt and coloured output."
       },
       "depends_on": [],
       "requires": [
@@ -133,6 +144,28 @@
         }
       ],
       "validation": [
+        {
+          "tests": [
+            "DocumenterVitepress.jl test/runtests.jl including the mixed REPL smoke site",
+            "Isolated ANSI fence with the upstream transformer and published VitePress 1.6.4 and 2.0.0-alpha.21"
+          ],
+          "detail": "DocumenterVitepress.jl c1cee246 passed 220 checks in 18 test sets with NodeJS.jl 0d6d1069 and the unchanged Git pin for VitePress 53a9ed7a6cd3b5e9b493bce186c028e8b9f62ad4. The template rendered a styled Julia prompt and ANSI output without an earlier Julia fence. Without preloading, the first mixed block rendered on 1.6.4 but failed on 2.0.0-alpha.21. Both rendered with Julia preloaded. Tested dogfood commit c1cee2461575f9de0725d3b85a841c9d1d48df17.",
+          "julia": "1.10.12",
+          "result": "passed",
+          "base": "dbc82c7a5306256e913cd685a65589a0e7685958"
+        },
+        {
+          "tests": [
+            "npm install --engine-strict --strict-peer-deps",
+            "npm ls --depth=0",
+            "docs/make.jl through makedocs, excluding deployment",
+            "Check the generated index, API page, REPL and Markdown examples"
+          ],
+          "detail": "The documentation for c1cee246 built 15 HTML files with NodeJS.jl 2.0.2 and the unchanged Git pin for VitePress 53a9ed7a6cd3b5e9b493bce186c028e8b9f62ad4. Verified the REPL example, 36 math containers and one footnote list. No deployment. Warnings included a failed image download, a missing sample video and unexpanded example and doctest blocks. Tested dogfood commit c1cee2461575f9de0725d3b85a841c9d1d48df17.",
+          "julia": "1.10.12",
+          "result": "passed",
+          "base": "dbc82c7a5306256e913cd685a65589a0e7685958"
+        },
         {
           "base": "dbc82c7a5306256e913cd685a65589a0e7685958",
           "julia": "1.10.12",
@@ -240,7 +273,16 @@
       "title": "Pin new templates to our VitePress 2 release with DocSearch 5 (our own builds only)",
       "summary": "This serves only our own documentation builds and is not meant for upstream. VitePress 2.0.0-alpha.21 still installs DocSearch 4.7; the template and this project’s documentation pin an exact commit of our VitePress fork that carries DocSearch 5.2.0, and because npm 12 refuses Git dependencies by default, `npm_cmd()` allows the docs project's direct Git dependencies (`--allow-git=root`). Transitive Git dependencies stay restricted, and an explicit later setting wins.",
       "repairs": [],
-      "upstream_refs": [],
+      "upstream_refs": [
+        {
+          "relation": "related",
+          "url": "https://github.com/npm/cli/issues/10149"
+        },
+        {
+          "relation": "related",
+          "url": "https://github.com/npm/cli/pull/10150"
+        }
+      ],
       "fix": {
         "branch": "dogfood",
         "commits": [
@@ -266,7 +308,7 @@
             ]
           }
         ],
-        "why_together": "The template pins the VitePress 2 build with DocSearch 5. npm 12 needs explicit permission for the direct Git dependency. The package documentation needs the same build because it uses the template’s version picker. It keeps its own theme and D3 dependencies. Upstream can use a published VitePress 2 release without the Git pin."
+        "why_together": "The template and package documentation share a version picker that needs VitePress 2. Both pin the DocSearch 5 build. npm 12 needs explicit permission for this direct Git dependency. With npm 12.2.3 the blocked dependency can send installation into the loop reported in npm/cli#10149. The resolver change in #10150 exposes the policy error. Installing the template still needs permission for the direct dependency."
       },
       "depends_on": [
         "vitepress2-node26"
@@ -286,6 +328,27 @@
         }
       ],
       "validation": [
+        {
+          "tests": [
+            "DocumenterVitepress.jl test/runtests.jl including the mixed REPL smoke site"
+          ],
+          "detail": "DocumenterVitepress.jl c1cee246 passed 220 checks in 18 test sets with NodeJS.jl 0d6d1069 and a temporary Git pin for VitePress 23133ff0fd9751c916d4e2b88174b844dc11d618. The template rendered a styled Julia prompt and ANSI output without an earlier Julia fence. Tested dogfood commit c1cee2461575f9de0725d3b85a841c9d1d48df17.",
+          "julia": "1.10.12",
+          "result": "passed",
+          "base": "dbc82c7a5306256e913cd685a65589a0e7685958"
+        },
+        {
+          "tests": [
+            "npm install --engine-strict --strict-peer-deps",
+            "npm ls --depth=0",
+            "docs/make.jl through makedocs, excluding deployment",
+            "Check the generated index, API page, REPL and Markdown examples"
+          ],
+          "detail": "The documentation for c1cee246 built 15 HTML files with NodeJS.jl 2.0.2 and a temporary Git pin for VitePress 23133ff0fd9751c916d4e2b88174b844dc11d618. Verified the REPL example, 36 math containers and one footnote list. No deployment. Warnings included a failed image download, a missing sample video and unexpanded example and doctest blocks. Tested dogfood commit c1cee2461575f9de0725d3b85a841c9d1d48df17.",
+          "julia": "1.10.12",
+          "result": "passed",
+          "base": "dbc82c7a5306256e913cd685a65589a0e7685958"
+        },
         {
           "base": "dbc82c7a5306256e913cd685a65589a0e7685958",
           "tests": [
