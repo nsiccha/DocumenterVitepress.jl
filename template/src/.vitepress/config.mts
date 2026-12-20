@@ -46,6 +46,8 @@ export default defineConfig({
     // entries and citations. Preserve them when VitePress normalizes links.
     anchor: { slugify: (anchor) => anchor },
     component: { inlineTags: ['CitationPreview'] },
+    // The REPL transformer highlights Julia inside ANSI fences synchronously.
+    languages: ['julia'],
     codeTransformers: [juliaReplTransformer()],
     config(md) {
       md.use(tabsMarkdownPlugin);

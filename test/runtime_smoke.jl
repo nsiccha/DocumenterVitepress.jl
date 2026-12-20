@@ -12,6 +12,12 @@ using Test, DocumenterVitepress, DocumenterVitepress.Documenter
     write(joinpath(docs, "src", "index.md"), raw"""
     # Runtime smoke
 
+    ```@repl
+    struct Colored end
+    Base.show(io::IO, ::MIME"text/plain", ::Colored) = print(io, "\e[31mred\e[39m")
+    Colored()
+    ```
+
     Inline ``x^2 + \alpha`` and display math:
 
     ```math
@@ -47,6 +53,9 @@ using Test, DocumenterVitepress, DocumenterVitepress.Documenter
     @test !isfile(joinpath(docs, "build", ".documenter", "public", "versions.js"))
     @test !occursin(r"""<script[^>]+src="[^"]*versions\.js"[^>]*>""", html)
     @test !occursin(r"""<script[^>]+src=""[^>]*>""", html)
+    # No earlier Julia fence can have loaded the grammar for this ANSI block.
+    @test occursin("repl-prompt-julia", html)
+    @test occursin(r"""<span style="[^"]+">red</span>""", html)
     @test occursin("mjx-container", html)
     @test occursin("display=\"true\"", html)
     @test occursin("<svg", html)

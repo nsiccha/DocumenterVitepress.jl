@@ -44,6 +44,8 @@ export default defineConfig({
     // Preserve the case and punctuation of Documenter anchors.
     anchor: { slugify: (anchor) => anchor },
     component: { inlineTags: ['CitationPreview'] },
+    // The REPL transformer highlights Julia inside ANSI fences synchronously.
+    languages: ['julia'],
     codeTransformers: [juliaReplTransformer()],
     config(md) {
       md.use(tabsMarkdownPlugin);
