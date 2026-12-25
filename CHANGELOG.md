@@ -2,6 +2,10 @@
 
 ## unreleased
 
+## v0.3.15 - 2026-12-25
+
+- Plugins can call their own code from the theme's `enhanceApp`, with the Vue app and the router, through the new hook `vitepress_enhance_app`. A site on the default theme no longer needs its own copy of `theme/index.ts` for that. A site with its own theme needs the two plugin markers from the template.
+
 ## v0.3.14 - 2026-12-02
 
 - Generate authoritative `siteinfo.js` in the Markdown output's public assets, including Markdown-only builds. VitePress development previews serve it directly and static builds copy the same metadata into each output.

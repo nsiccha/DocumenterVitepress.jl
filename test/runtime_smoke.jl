@@ -1,5 +1,11 @@
 using Test, DocumenterVitepress, DocumenterVitepress.Documenter
 
+# A plugin function whose file lies outside the site, as in an installed package.
+struct SmokePlugin <: Documenter.Plugin
+    script::String
+end
+DocumenterVitepress.vitepress_enhance_app(p::SmokePlugin) = [(name = "setup", import_path = p.script)]
+
 @testset "Bundled runtime and current template" begin
     @test strip(read(`$(DocumenterVitepress.nodejs_cmd()) --version`, String)) == "v26.14.0"
     @test strip(read(`$(DocumenterVitepress.npm_cmd()) --version`, String)) == "12.2.3"
@@ -30,7 +36,14 @@ using Test, DocumenterVitepress, DocumenterVitepress.Documenter
 
     ```@raw html
     <span v-pre>{{ untouched }}</span>
+    <p><SetupContext /></p>
     ```
+    """)
+    script = joinpath(mktempdir(), "setup.ts")
+    write(script, raw"""
+    export function setup({ app, router, siteData }: any) {
+      app.component('SetupContext', () => `router.go is a ${typeof router.go} on ${siteData.value.title}`)
+    }
     """)
     rm(joinpath(docs, "src", "api.md"); force=true)
     cd(docs) do
@@ -40,7 +53,7 @@ using Test, DocumenterVitepress, DocumenterVitepress.Documenter
         run(`$(DocumenterVitepress.npm_cmd()) ci --engine-strict --strict-peer-deps`)
         run(`$(DocumenterVitepress.npm_cmd()) ls --all`)
         makedocs(; root=docs, sitename="Runtime smoke", remotes=nothing,
-            pages=["Home" => "index.md"],
+            pages=["Home" => "index.md"], plugins=[SmokePlugin(script)],
             format=MarkdownVitepress(; repo="github.com/nsiccha/DocsRuntimeFixture.jl",
                 devbranch="main", install_npm=false, write_inventory=false))
     end
@@ -62,5 +75,6 @@ using Test, DocumenterVitepress, DocumenterVitepress.Documenter
     @test occursin("Footnotes survive", html)
     @test length(collect(eachmatch(r"class=\"footnotes-list\"", html))) == 1
     @test occursin("{{ untouched }}", html)
+    @test occursin("router.go is a function on Runtime smoke", html)
     println("RUNTIME_SMOKE_SITE=", docs)
 end

@@ -505,6 +505,53 @@ end
     end
 end
 
+struct ComponentPlugin <: Documenter.Plugin end
+DocumenterVitepress.vitepress_components(::ComponentPlugin) =
+    [(name = "Greeting", import_path = "@/Greeting.vue")]
+struct SetupPlugin <: Documenter.Plugin end
+DocumenterVitepress.vitepress_enhance_app(::SetupPlugin) =
+    [(name = "setup", import_path = "/plugin/setup.ts"), (name = "default", import_path = "plugin/more")]
+
+@testset "plugin components and functions in the theme" begin
+    template = read(joinpath(pkgdir(DocumenterVitepress), "template", "src", ".vitepress", "theme", "index.ts"), String)
+    # The generated theme, in the order the lines run.
+    function theme(contents, plugins...)
+        path = joinpath(mktempdir(), "index.ts")
+        write(path, contents)
+        doc = (; plugins = Dict(typeof(p) => p for p in plugins))
+        DocumenterVitepress.inject_plugin_components!(path, doc)
+        read(path, String)
+    end
+    function position(needle, haystack)
+        found = findall(needle, haystack)
+        length(found) == 1 ? first(only(found)) : error("$(repr(needle)) occurs $(length(found)) times")
+    end
+
+    @test theme(template) == template
+
+    out = theme(template, SetupPlugin())
+    @test !occursin("// __DV_PLUGIN_COMPONENT", out)
+    context = position("enhanceApp({ app, router, siteData }) {", out)
+    for (i, import_line) in enumerate((
+        "\nimport { setup as DV_ENHANCE_APP_1 } from \"/plugin/setup.ts\";\n",
+        "\nimport { default as DV_ENHANCE_APP_2 } from \"plugin/more\";\n",
+    ))
+        @test position(import_line, out) < context
+        @test position("\n    DV_ENHANCE_APP_$i({ app, router, siteData });\n", out) > context
+    end
+
+    # Components alone keep working, and a function finds them registered.
+    component = "app.component(\"Greeting\", DV_PLUGIN_Greeting);"
+    @test !occursin("DV_ENHANCE_APP", theme(template, ComponentPlugin()))
+    @test position(component, theme(template, ComponentPlugin())) > 0
+    both = theme(template, SetupPlugin(), ComponentPlugin())
+    @test position(component, both) < position("DV_ENHANCE_APP_1({", both)
+
+    # A custom theme without the markers stays as it is, with a warning that names the hook.
+    custom = "export default { enhanceApp({ app }) {} }\n"
+    @test (@test_logs (:warn, r"vitepress_enhance_app") theme(custom, SetupPlugin())) == custom
+end
+
 @testset "plugin asset merge-copy" begin
     merge_copy! = DocumenterVitepress._merge_copy!
     mktempdir() do root
