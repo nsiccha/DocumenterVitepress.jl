@@ -3,14 +3,14 @@
   "line": {
     "repo": "nsiccha/DocumenterVitepress.jl",
     "ref": "dogfood",
-    "sha": "c1cee2461575f9de0725d3b85a841c9d1d48df17"
+    "sha": "2cdd423061c62a421e9d471756c90d40f921075f"
   },
   "upstream": {
     "repo": "LuxDL/DocumenterVitepress.jl",
     "ref": "main",
     "sha": "dbc82c7a5306256e913cd685a65589a0e7685958"
   },
-  "prepared_at": "2026-12-20T12:49:58Z",
+  "prepared_at": "2026-12-25T17:40:16Z",
   "problems": [
     {
       "id": "html-backslashes",
@@ -378,6 +378,81 @@
           ],
           "result": "passed",
           "detail": "The fix's author ran these on 5ca8e3725da50b69eb0059909eedc531e2d53404 with NodeJS.jl 0d6d10698fac72c61f7094bfbe4b65f67330d84c before publishing on 2 December 2026: 13 renderer checks, covering a strict engine and peer install, a clean strict npm ci, npm ls, an actual VitePress render, math, one footnote list, literal Vue text and standalone metadata. The earlier template commit had all three DocSearch packages at 5.2.0."
+        }
+      ]
+    },
+    {
+      "id": "plugin-enhance-app",
+      "role": "fix",
+      "title": "Let plugins call their code from the theme's enhanceApp",
+      "summary": "A Documenter plugin can add Vue components, head entries and files to a site, but nothing that receives the router. A script that has to run after each page change therefore needs two lines in the site's own copy of theme/index.ts, which then has to follow the template. The new hook `vitepress_enhance_app` names functions that the theme calls with VitePress's `{ app, router, siteData }`.",
+      "repairs": [],
+      "upstream_refs": [
+        {
+          "url": "https://github.com/LuxDL/DocumenterVitepress.jl/pull/366",
+          "relation": "related"
+        }
+      ],
+      "fix": {
+        "branch": "dogfood",
+        "commits": [
+          {
+            "sha": "a84a4e37c49da9827cdf37ac4d061eabdfa201cf",
+            "title": "Let plugins call their code from the theme's enhanceApp",
+            "original": [
+              "a84a4e37c49da9827cdf37ac4d061eabdfa201cf"
+            ]
+          }
+        ],
+        "why_together": "One commit holds the hook, its lines in the generated theme, the tests and the changelog entry. It uses the two plugin markers the template already has, so the template does not change."
+      },
+      "depends_on": [],
+      "requires": [],
+      "validation": [
+        {
+          "base": "dbc82c7a5306256e913cd685a65589a0e7685958",
+          "julia": "1.10.12",
+          "tests": [
+            "test/runtests.jl (complete, including test/runtime_smoke.jl)"
+          ],
+          "result": "passed",
+          "detail": "All 236 checks in 20 test sets passed on Linux. The smoke site calls a plugin function whose file lies outside the site; the built page shows that it received the router and the site data. NodeJS.jl 2.0.2 came from nsiccha/NodeJS.jl at 0d6d10698fac72c61f7094bfbe4b65f67330d84c. Windows and macOS were not run. Tested dogfood commit 2cdd423061c62a421e9d471756c90d40f921075f."
+        }
+      ]
+    },
+    {
+      "id": "release-theme-markers",
+      "role": "fix",
+      "title": "Start every release base from the site's own theme",
+      "summary": "A release is built once per version folder. For a site with its own theme/index.ts, the second and later builds read the copy in which the plugins' lines had already replaced the markers, and warned that the markers were missing. The plugins' lines were there, so only the warning was wrong.",
+      "repairs": [],
+      "upstream_refs": [],
+      "fix": {
+        "branch": "dogfood",
+        "commits": [
+          {
+            "sha": "2cdd423061c62a421e9d471756c90d40f921075f",
+            "title": "Start every release base from the site's own theme",
+            "original": [
+              "2cdd423061c62a421e9d471756c90d40f921075f"
+            ]
+          }
+        ],
+        "why_together": "One commit writes the site's own theme files again for each version folder, as the configuration files already are, and tests a release build."
+      },
+      "depends_on": [
+        "plugin-enhance-app"
+      ],
+      "requires": [],
+      "validation": [
+        {
+          "base": "dbc82c7a5306256e913cd685a65589a0e7685958",
+          "julia": "1.10.12",
+          "tests": [
+            "test/runtests.jl (complete, including test/runtime_smoke.jl)"
+          ],
+          "result": "passed",
+          "detail": "All 236 checks in 20 test sets passed on Linux. Without this commit the same release build logs the false warning once. The test uses the hook from plugin-enhance-app; the fault itself also affects plugins that add components. NodeJS.jl 2.0.2 came from nsiccha/NodeJS.jl at 0d6d10698fac72c61f7094bfbe4b65f67330d84c. Windows and macOS were not run. Tested dogfood commit 2cdd423061c62a421e9d471756c90d40f921075f."
         }
       ]
     }
