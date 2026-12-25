@@ -552,6 +552,26 @@ DocumenterVitepress.vitepress_enhance_app(::SetupPlugin) =
     @test (@test_logs (:warn, r"vitepress_enhance_app") theme(custom, SetupPlugin())) == custom
 end
 
+@testset "a release build adds plugins to a site's own theme for every base" begin
+    root = realpath(mktempdir())
+    template = joinpath(pkgdir(DocumenterVitepress), "template", "src", ".vitepress", "theme", "index.ts")
+    theme = joinpath(mkpath(joinpath(root, "src", ".vitepress", "theme")), "index.ts")
+    write(theme, "// This site's own theme\n" * read(template, String))
+    write(joinpath(root, "src", "index.md"), "# Home\n")
+    logs, _ = Test.collect_test_logs() do
+        makedocs(; root, source = "src", build = "build", sitename = "Test", remotes = nothing,
+            pages = ["index.md"], plugins = [SetupPlugin()],
+            format = MarkdownVitepress(; repo = "github.com/test/Test.jl", devbranch = "main", build_vitepress = false,
+                deploy_decision = Documenter.DeployDecision(; all_ok = true, branch = "gh-pages",
+                    repo = "github.com/test/Test.jl", subfolder = "v1.2.3")))
+    end
+    @test length(readlines(joinpath(root, "build", "bases.txt"))) > 1
+    @test !any(log -> occursin("injection markers", string(log.message)), logs)
+    built = read(joinpath(root, "build", ".documenter", ".vitepress", "theme", "index.ts"), String)
+    @test startswith(built, "// This site's own theme\n")
+    @test count("DV_ENHANCE_APP_1({ app, router, siteData });", built) == 1
+end
+
 @testset "plugin asset merge-copy" begin
     merge_copy! = DocumenterVitepress._merge_copy!
     mktempdir() do root

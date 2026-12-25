@@ -58,6 +58,10 @@ function modify_config_file(doc, settings, deploy_decision, i_folder, base)
         if !isfile(joinpath(source_vitepress_dir, theme_f))
             @info "DocumenterVitepress: Did not detect `docs/src/.vitepress/$theme_f` file. Substituting in the default file."
             write(joinpath(build_vitepress_dir, theme_f), read(joinpath(template_vitepress_dir, theme_f), String))
+        else
+            # A release is built once per base. Start each time from the site's own file, not
+            # from the copy that already has the plugins' lines in place of the markers.
+            write(joinpath(build_vitepress_dir, theme_f), read(joinpath(source_vitepress_dir, theme_f), String))
         end
     end
 

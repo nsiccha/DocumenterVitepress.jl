@@ -5,6 +5,7 @@
 ## v0.3.15 - 2026-12-25
 
 - Plugins can call their own code from the theme's `enhanceApp`, with the Vue app and the router, through the new hook `vitepress_enhance_app`. A site on the default theme no longer needs its own copy of `theme/index.ts` for that. A site with its own theme needs the two plugin markers from the template.
+- Release builds, which build one site per version folder, no longer warn after the first folder that a site's own `theme/index.ts` lacks the plugin markers it has.
 
 ## v0.3.14 - 2026-12-02
 
